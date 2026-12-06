@@ -17,7 +17,7 @@ function App() {
   const [filtered, setFiltered] = useState<Product[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [filterType, setFilterType] = useState<'all' | 'expiring'>('all');
-  const [view, setView] = useState<'products' | 'sells'>('products');
+  const [view, setView] = useState<'products' | 'sellable' | 'sells'>('sellable');
   const [isCreateUserModalOpen, setIsCreateUserModalOpen] = useState(false);
 
   const role: string | null = localStorage.getItem("role")
@@ -137,7 +137,7 @@ function App() {
 
   return (
     <div>
-      <h2>{view === 'products' ? 'Productos' : 'Ventas'}</h2>
+      <h2>{view === 'sells' ? 'Ventas' : view === 'sellable' ? 'Productos para vender' : 'Todos los productos'}</h2>
       <DailyAlertModal products={products} onClose={() => { }} />
 
       <div className="top-bar">
@@ -145,7 +145,13 @@ function App() {
           className={`btn ${view === 'products' ? 'btn-active' : ''}`}
           onClick={() => setView('products')}
         >
-          Productos
+          Todos los productos
+        </button>
+        <button
+          className={`btn ${view === 'sellable' ? 'btn-active' : ''}`}
+          onClick={() => setView('sellable')}
+        >
+          Productos para vender
         </button>
         {role === "admin" && (
           <button className="btn btn-green" onClick={() => setIsCreateModalOpen(true)}>
@@ -165,13 +171,13 @@ function App() {
         </button>
       </div>
 
-      {view === 'products' && (
+      {(view === 'products' || view === 'sellable') && (
         <>
           <div className="top-bar">
             <SearchBar onSearch={handleSearch} />
-            <button className="btn btn-blue" onClick={() => setIsCartOpen(true)}>
+            {view === 'sellable' && <button className="btn btn-blue" onClick={() => setIsCartOpen(true)}>
               Vender
-            </button>
+            </button>}
           </div>
 
           <div className="filter-bar">
@@ -195,9 +201,10 @@ function App() {
           </div>
 
           <Table
-            products={filtered}
+            products={view === 'sellable' ? filtered.filter((product) => product.stock > 0) : filtered}
             onDelete={handleDelete}
             onEdit={(product) => setEditingProduct(product)}
+            sellMode={view === 'sellable'}
           />
           <Cart
             isOpen={isCartOpen}
@@ -207,7 +214,7 @@ function App() {
         </>
       )}
 
-      {view === 'sells' && <SellsTable />}
+      {view === 'sells' && <SellsTable products={products} />}
       {editingProduct && (
         <EditProduct
           product={editingProduct}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getSellsByDate, deleteSell } from "../../services/utils";
+import type { Product } from "../../types/product";
 
 type SellItem = {
   id: number;
@@ -11,7 +12,7 @@ type SellItem = {
   seller: string;
 };
 
-const SellsTable = () => {
+const SellsTable = ({ products }: { products: Product[] }) => {
   const [date, setDate] = useState<string>(() => {
     const today = new Date();
     return today.toISOString().split("T")[0];
@@ -73,14 +74,23 @@ const SellsTable = () => {
     0
   );
 
+  const getProfit = (item: SellItem) => {
+    const buyPrice = products.find((product) => product.product_id === item.product_id)?.buy_price;
+    if (buyPrice === undefined || item.quantity <= 0) return 0;
+    return Number(item.total_price) - Number(buyPrice) * item.quantity;
+  };
+
+  const totalProfit = filteredSells.reduce((total, item) => total + getProfit(item), 0);
+
   const downloadCSV = () => {
     if (filteredSells.length === 0) return;
 
-    const headers = ["Producto", "Cantidad", "Total", "Vendedor"];
+    const headers = ["Producto", "Cantidad", "Total", "Ganancia total", "Vendedor"];
     const rows = filteredSells.map((item) => [
       item.product,
       item.quantity.toString(),
       item.total_price.toString(),
+      getProfit(item).toFixed(2),
       item.seller,
     ]);
 
@@ -145,6 +155,7 @@ const SellsTable = () => {
                 <th>Producto</th>
                 <th>Cantidad</th>
                 <th>Total</th>
+                <th>Ganancia total</th>
                 <th>Vendedor</th>
                 {role === "admin" && <th>Acciones</th>}
               </tr>
@@ -153,7 +164,7 @@ const SellsTable = () => {
             <tbody>
               {filteredSells.length === 0 ? (
                 <tr>
-                  <td colSpan={role === "admin" ? 5 : 4}>
+                  <td colSpan={role === "admin" ? 6 : 5}>
                     No hay ventas para este filtro
                   </td>
                 </tr>
@@ -163,6 +174,7 @@ const SellsTable = () => {
                     <td>{item.product}</td>
                     <td>{item.quantity}</td>
                     <td>{item.total_price}</td>
+                    <td>{getProfit(item).toFixed(2)}</td>
                     <td>{item.seller}</td>
 
                     {role === "admin" && (
@@ -185,6 +197,10 @@ const SellsTable = () => {
             Total del día{" "}
             {selectedSeller !== "ALL" && `(${selectedSeller})`}:
             {" "} {totalAmount}
+          </h3>
+          <h3>
+            Ganancia total del día{" "}
+            {selectedSeller !== "ALL" && `(${selectedSeller})`}: {totalProfit.toFixed(2)}
           </h3>
         </>
       )}

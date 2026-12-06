@@ -60,7 +60,11 @@ const EditProduct = ({ product, onClose, onSave }: EditProductProps) => {
                     <input type="text" value={form.product || ""} onChange={(e) => handleChange("product", e.target.value)} />
                 </label>
                 <label>
-                    Precio:
+                    Precio de compra:
+                    <input type="number" min="0" step="0.01" value={form.buy_price ?? 0} onChange={(e) => handleChange("buy_price", Number(e.target.value))} />
+                </label>
+                <label>
+                    Precio de venta:
                     <input type="number" value={form.sell_price || 0} onChange={(e) => handleChange("sell_price", Number(e.target.value))} />
                 </label>
                 <label>

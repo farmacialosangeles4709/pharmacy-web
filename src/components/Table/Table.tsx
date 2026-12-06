@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import "./Table.css"
 import type { Product } from "../../types/product";
 
@@ -6,12 +6,41 @@ type TableProps = {
   products: Product[],
   onDelete: (id: string | number) => void,
   onEdit?: (product: Product) => void;
+  sellMode?: boolean;
 
 }
 
-const Table = ({ products, onDelete, onEdit }: TableProps) => {
+type SortKey = keyof Product | "quantity";
+
+const Table = ({ products, onDelete, onEdit, sellMode = true }: TableProps) => {
   const [quantities, setQuantities] = useState<Record<string | number, number>>({})
+  const [sort, setSort] = useState<{ key: SortKey; direction: "asc" | "desc" } | null>(null)
   const role: string | null = localStorage.getItem("role");
+
+  const sortedProducts = useMemo(() => {
+    if (!sort) return products;
+    return [...products].sort((a, b) => {
+      const aValue = sort.key === "quantity" ? quantities[a.product_id] || 0 : a[sort.key];
+      const bValue = sort.key === "quantity" ? quantities[b.product_id] || 0 : b[sort.key];
+      const comparison = typeof aValue === "number" && typeof bValue === "number"
+        ? aValue - bValue
+        : String(aValue ?? "").localeCompare(String(bValue ?? ""), "es", { numeric: true });
+      return sort.direction === "asc" ? comparison : -comparison;
+    });
+  }, [products, quantities, sort]);
+
+  const toggleSort = (key: SortKey) => {
+    setSort((current) => ({
+      key,
+      direction: current?.key === key && current.direction === "asc" ? "desc" : "asc",
+    }));
+  };
+
+  const sortLabel = (label: string, key: SortKey) => (
+    <button className="sort-header" onClick={() => toggleSort(key)}>
+      {label} <span aria-hidden="true">{sort?.key === key ? (sort.direction === "asc" ? "↑" : "↓") : "↕"}</span>
+    </button>
+  );
 
   const handleQuantityChange = (id: string | number, value: number, stock: number) => {
     if (value > stock) {
@@ -37,18 +66,18 @@ const Table = ({ products, onDelete, onEdit }: TableProps) => {
       <table className="custom-table">
         <thead>
           <tr>
-            <th>Producto</th>
-            <th>Precio</th>
-            <th>Stock</th>
-            <th>Categoría</th>
-            <th>Laboratorio</th>
-            <th>Vencimiento</th>
-            <th>Cantidad</th>
+            <th>{sortLabel("Producto", "product")}</th>
+            <th>{sortLabel("Precio", "sell_price")}</th>
+            <th>{sortLabel("Stock", "stock")}</th>
+            <th>{sortLabel("Categoría", "category")}</th>
+            <th>{sortLabel("Laboratorio", "laboratory")}</th>
+            <th>{sortLabel("Vencimiento", "expire_date")}</th>
+            {sellMode && <th>{sortLabel("Cantidad", "quantity")}</th>}
             <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
-          {products.map((product) => (
+          {sortedProducts.map((product) => (
             <tr key={product.product_id}>
               <td>{product.product}</td>
               <td>{product.sell_price}</td>
@@ -56,7 +85,7 @@ const Table = ({ products, onDelete, onEdit }: TableProps) => {
               <td>{product.category}</td>
               <td>{product.laboratory}</td>
               <td>{product.expire_date}</td>
-              <td>
+              {sellMode && <td>
                 <input
                   type="number"
                   min={1}
@@ -67,11 +96,11 @@ const Table = ({ products, onDelete, onEdit }: TableProps) => {
                   }
                   className="qty-input"
                 />
-              </td>
+              </td>}
               <td>
-                <button className="btn btn-green" onClick={() => handleAdd(product)}>
+                {sellMode && <button className="btn btn-green" onClick={() => handleAdd(product)}>
                   Añadir
-                </button>
+                </button>}
 
                 {role === "admin" && (
                   <>

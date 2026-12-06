@@ -1,0 +1,105 @@
+#root {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+}
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px 0;
+}
+
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter;
+  transition: filter 300ms;
+}
+.logo:hover {
+  filter: drop-shadow(0 0 2em #646cffaa);
+}
+.logo.react:hover {
+  filter: drop-shadow(0 0 2em #61dafbaa);
+}
+
+@keyframes logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a:nth-of-type(2) .logo {
+    animation: logo-spin infinite 20s linear;
+  }
+}
+
+h2{
+  font-size: 1.5em;
+  margin: 0.5em 0;
+  font-style: bold;
+}
+.card {
+  padding: 2em;
+}
+
+.read-the-docs {
+  color: #888;
+}
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.filter-bar .btn {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background: white;
+  color:black;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter-bar .btn:hover {
+  background-color: #f0f0f0;
+}
+
+.filter-bar .btn-active {
+  background-color: #1976d2;
+  color: white;
+  border-color: #1976d2;
+}
+.top-bar .btn {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background: white;
+  color: black;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.logout{
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background: red;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.top-bar.btn:hover {
+  background-color: #f0f0f0;
+}
+.top-bar .btn-active {
+  background-color: #1976d2;
+  color: white;
+  border-color: #1976d2;
+}
